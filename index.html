@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>EnPHC NCD Risk Profiling</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+
+  <style>
+    #enphc-ncd-calculator{
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.35;
+      color:#111;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:14px;
+    }
+    @media (max-width: 760px){ .grid{ grid-template-columns: 1fr; } }
+    .card{
+      border:1px solid #ddd;
+      border-radius:12px;
+      padding:14px;
+      background:#fff;
+    }
+    h2{ margin:0 0 10px 0; font-size:18px; }
+    h3{ margin:0 0 8px 0; font-size:16px; }
+
+    .row{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+      margin-bottom:10px;
+      align-items:center;
+    }
+    label{ font-size:13px; color:#222; }
+    input, select, button{
+      width:100%;
+      padding:9px 10px;
+      font-size:14px;
+      border:1px solid #cfcfcf;
+      border-radius:8px;
+      background:#fff;
+      box-sizing:border-box;
+    }
+    button{
+      cursor:pointer;
+      font-weight: 600;
+      background:#f5f5f5;
+    }
+
+    .out{ display:grid; gap:10px; }
+
+    .kpi{
+      display:grid;
+      grid-template-columns: 170px 1fr;
+      gap:10px;
+      align-items:center;
+      padding:10px;
+      border-radius:12px;
+      border:1px solid #eee;
+      background:#fcfcfc;
+    }
+    .kpi .name{ font-weight:800; font-size:14px; }
+    .kpi .val{ font-size:14px; }
+
+    .pill{
+      display:inline-block;
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid #ddd;
+      font-size:12px;
+      background:#fafafa;
+      margin-left:6px;
+      vertical-align:middle;
+    }
+
+    .cond-card{
+      border-radius:12px;
+      padding:12px;
+      border:1px solid #e8e8e8;
+      background:#fff;
+    }
+    .cond-title{
+      font-weight:900;
+      margin-bottom:6px;
+      font-size:14px;
+    }
+    .cond-line{ font-size:13.5px; margin:2px 0; }
+    .cond-line strong{ font-weight:900; }
+
+    /* Risk colors */
+    .risk-low{ background:#f3fbf5; border-color:#bfe7c8; }
+    .risk-medium{ background:#fff9e6; border-color:#f0da8d; }
+    .risk-high{ background:#fff1f1; border-color:#f0b4b4; }
+    .risk-known{ background:#f6f7f8; border-color:#d9dde1; }
+
+    .warn{
+      border:1px solid #f0d0d0;
+      background:#fff7f7;
+      padding:10px;
+      border-radius:10px;
+      font-size:13px;
+      color:#7a1b1b;
+    }
+
+    .small{ font-size:12px; color:#444; }
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace;
+      font-size:12px;
+      color:#444;
+    }
+  </style>
+</head>
+<body>
+  <div id="enphc-ncd-calculator">
+    <div class="card">
+      <h2>EnPHC NCD Risk Profiling Calculator</h2>
+
+      <div class="grid">
+        <!-- Inputs -->
+        <div>
+          <div class="row">
+            <label for="age">Age (years)</label>
+            <input id="age" type="number" min="18" max="99" step="1" placeholder="18–99" />
+          </div>
+
+          <div class="row">
+            <label for="sex">Sex</label>
+            <select id="sex">
+              <option value="" selected disabled>Select…</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+          </div>
+
+          <div class="row">
+            <label for="eth">Ethnicity</label>
+            <select id="eth">
+              <option value="" selected disabled>Select…</option>
+              <option value="Malay">Malay</option>
+              <option value="Chinese">Chinese</option>
+              <option value="Indian">Indian</option>
+              <option value="BumiputeraSabah">Bumiputera Sabah</option>
+              <option value="BumiputeraSarawak">Bumiputera Sarawak</option>
+              <option value="Others">Others</option>
+            </select>
+          </div>
+
+          <div class="row">
+            <label for="height">Height (cm)</label>
+            <input id="height" type="number" min="50" max="250" step="0.1" placeholder="cm" />
+          </div>
+
+          <div class="row">
+            <label for="weight">Weight (kg)</label>
+            <input id="weight" type="number" min="10" max="300" step="0.1" placeholder="kg" />
+          </div>
+
+          <div class="row">
+            <label for="knownDM">Known diabetes?</label>
+            <select id="knownDM">
+              <option value="no" selected>No</option>
+              <option value="yes">Yes</option>
+            </select>
+          </div>
+
+          <div class="row">
+            <label for="knownHTN">Known hypertension?</label>
+            <select id="knownHTN">
+              <option value="no" selected>No</option>
+              <option value="yes">Yes</option>
+            </select>
+          </div>
+
+          <div class="row">
+            <label for="knownHCL">Known hypercholesterolemia?</label>
+            <select id="knownHCL">
+              <option value="no" selected>No</option>
+              <option value="yes">Yes</option>
+            </select>
+          </div>
+
+          <button id="resetBtn" type="button">Reset</button>
+          <div id="warnMsg" class="warn" style="display:none;"></div>
+        </div>
+
+        <!-- Results -->
+        <div>
+          <div class="card" style="padding:12px;">
+            <h3>Results</h3>
+
+            <div class="out">
+              <div class="kpi">
+                <div class="name">BMI</div>
+                <div class="val">
+                  <span id="bmiVal">—</span>
+                  <span class="pill" id="bmiCat">—</span>
+                </div>
+              </div>
+
+              <div id="dmCard" class="cond-card risk-known">
+                <div class="cond-title">Profiling of Diabetes Mellitus (DM):</div>
+                <div class="cond-line" id="dmRemark">—</div>
+                <div class="cond-line"><strong>Next action:</strong> <span id="dmAction">—</span></div>
+              </div>
+
+              <div id="htnCard" class="cond-card risk-known">
+                <div class="cond-title">Profiling of Hypertension (HTN):</div>
+                <div class="cond-line" id="htnRemark">—</div>
+                <div class="cond-line"><strong>Next action:</strong> <span id="htnAction">—</span></div>
+              </div>
+
+              <div id="hclCard" class="cond-card risk-known">
+                <div class="cond-title">Profiling of High Cholesterol (HCL):</div>
+                <div class="cond-line" id="hclRemark">—</div>
+                <div class="cond-line"><strong>Next action:</strong> <span id="hclAction">—</span></div>
+              </div>
+
+              <details>
+                <summary class="small">Show technical details (linear predictors)</summary>
+                <div class="mono" style="margin-top:8px;">
+                  DM lp: <span id="dmLp">—</span><br/>
+                  HTN lp: <span id="htnLp">—</span><br/>
+                  HCL lp: <span id="hclLp">—</span>
+                </div>
+              </details>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const toNum = (v) => {
+        const n = Number(v);
+        return Number.isFinite(n) ? n : NaN;
+      };
+      const logistic = (lp) => 1 / (1 + Math.exp(-lp));
+      const pct1 = (p) => (p * 100).toFixed(1) + "%";
+
+      // ===== Coefficients (from your spreadsheet screenshots) =====
+      const COEF = {
+        DM: {
+          constant: -3.162058,
+          age: [
+            { min: 18, max: 24, b: 0.000000 },
+            { min: 25, max: 29, b: 0.592113 },
+            { min: 30, max: 34, b: 0.928946 },
+            { min: 35, max: 39, b: 0.960559 },
+            { min: 40, max: 44, b: 1.267227 },
+            { min: 45, max: 49, b: 1.725911 },
+            { min: 50, max: 54, b: 1.792670 },
+            { min: 55, max: 59, b: 1.701821 },
+            { min: 60, max: 64, b: 2.165127 },
+            { min: 65, max: Infinity, b: 2.003951 }
+          ],
+          female: -0.213629,
+          eth: {
+            Malay: 0.000000,
+            Chinese: -0.666387,
+            Indian: 0.339148,
+            BumiputeraSabah: -0.748437,
+            BumiputeraSarawak: -0.906767,
+            Others: -0.572004
+          },
+          bmi: {
+            Underweight: 0.000000,
+            Normal: 0.146829,
+            Overweight: 0.341806,
+            Obese: 0.796477
+          },
+          knownHTN: 0.788135,
+          knownHCL: 0.835983
+        },
+
+        HTN: {
+          constant: -3.589640,
+          age: [
+            { min: 18, max: 24, b: 0.000000 },
+            { min: 25, max: 29, b: 0.482098 },
+            { min: 30, max: 34, b: 0.811428 },
+            { min: 35, max: 39, b: 1.178061 },
+            { min: 40, max: 44, b: 1.501851 },
+            { min: 45, max: 49, b: 2.005565 },
+            { min: 50, max: 54, b: 2.105716 },
+            { min: 55, max: 59, b: 2.488323 },
+            { min: 60, max: 64, b: 2.917935 },
+            { min: 65, max: Infinity, b: 3.635529 }
+          ],
+          female: -0.363358,
+          eth: {
+            Malay: 0.000000,
+            Chinese: -0.444031,
+            Indian: -0.408450,
+            BumiputeraSabah: 0.145865,
+            BumiputeraSarawak: 0.848378,
+            Others: -0.437543
+          },
+          bmi: {
+            Underweight: 0.000000,
+            Normal: 0.656300,
+            Overweight: 1.342001,
+            Obese: 1.991456
+          },
+          knownDM: 0.859142,
+          knownHCL: 1.040015
+        },
+
+        HCL: {
+          constant: -1.904514,
+          age: [
+            { min: 18, max: 24, b: 0.000000 },
+            { min: 25, max: 29, b: 0.419691 },
+            { min: 30, max: 34, b: 0.740720 },
+            { min: 35, max: 39, b: 0.820676 },
+            { min: 40, max: 44, b: 1.335556 },
+            { min: 45, max: 49, b: 1.526068 },
+            { min: 50, max: 54, b: 1.881514 },
+            { min: 55, max: 59, b: 2.030857 },
+            { min: 60, max: 64, b: 1.933227 },
+            { min: 65, max: Infinity, b: 1.813333 }
+          ],
+          female: 0.582664,
+          eth: {
+            Malay: 0.000000,
+            Chinese: -0.536542,
+            Indian: -0.470160,
+            BumiputeraSabah: -0.335851,
+            BumiputeraSarawak: -0.555645,
+            Others: -0.053722
+          },
+          bmi: {
+            Underweight: 0.000000,
+            Normal: 0.154612,
+            Overweight: 0.391719,
+            Obese: 0.382764
+          },
+          knownDM: 0.904850
+        }
+      };
+
+      function bmiFrom(heightCm, weightKg) {
+        const hM = heightCm / 100;
+        if (!(hM > 0) || !(weightKg > 0)) return NaN;
+        return weightKg / (hM * hM);
+      }
+      function bmiCategory(bmi) {
+        if (!Number.isFinite(bmi)) return null;
+        if (bmi < 18.5) return "Underweight";
+        if (bmi >= 18.5 && bmi <= 25) return "Normal";
+        if (bmi > 25 && bmi < 30) return "Overweight";
+        return "Obese";
+      }
+      function ageBeta(model, age) {
+        for (const band of model.age) {
+          if (age >= band.min && age <= band.max) return band.b;
+        }
+        return 0;
+      }
+
+      // Thresholds (from your Excel logic)
+      function dmLevel(p){ return (p >= 0.15) ? "High" : (p >= 0.08) ? "Medium" : "Low"; }
+      function htnLevel(p){ return (p >= 0.25) ? "High" : (p >= 0.11) ? "Medium" : "Low"; }
+      function hclLevel(p){ return (p >= 0.35) ? "High" : (p >= 0.20) ? "Medium" : "Low"; }
+
+      function actionFromLevel(level){
+        return (level === "Low") ? "Health promotion / Community program" : "Screening";
+      }
+
+      function setCardTheme(cardEl, theme){
+        cardEl.classList.remove("risk-low","risk-medium","risk-high","risk-known");
+        cardEl.classList.add(theme);
+      }
+      function themeFromLevel(level){
+        if (level === "High") return "risk-high";
+        if (level === "Medium") return "risk-medium";
+        return "risk-low";
+      }
+
+      function readInputs() {
+        const age = toNum($("age").value);
+        const sex = $("sex").value;   // "" until chosen
+        const eth = $("eth").value;   // "" until chosen
+        const height = toNum($("height").value);
+        const weight = toNum($("weight").value);
+        const knownDM = $("knownDM").value;
+        const knownHTN = $("knownHTN").value;
+        const knownHCL = $("knownHCL").value;
+
+        const bmi = bmiFrom(height, weight);
+        const bmiCat = bmiCategory(bmi);
+
+        return { age, sex, eth, height, weight, knownDM, knownHTN, knownHCL, bmi, bmiCat };
+      }
+
+      function calcDM(inputs){
+        if (inputs.knownDM === "yes") return { known:true };
+        let lp = COEF.DM.constant;
+        lp += ageBeta(COEF.DM, inputs.age);
+        if (inputs.sex === "female") lp += COEF.DM.female;
+        lp += (COEF.DM.eth[inputs.eth] ?? 0);
+        lp += (COEF.DM.bmi[inputs.bmiCat] ?? 0);
+        if (inputs.knownHTN === "yes") lp += COEF.DM.knownHTN;
+        if (inputs.knownHCL === "yes") lp += COEF.DM.knownHCL;
+
+        const prob = logistic(lp);
+        const level = dmLevel(prob);
+        return { known:false, lp, prob, level, action: actionFromLevel(level) };
+      }
+
+      function calcHTN(inputs){
+        if (inputs.knownHTN === "yes") return { known:true };
+        let lp = COEF.HTN.constant;
+        lp += ageBeta(COEF.HTN, inputs.age);
+        if (inputs.sex === "female") lp += COEF.HTN.female;
+        lp += (COEF.HTN.eth[inputs.eth] ?? 0);
+        lp += (COEF.HTN.bmi[inputs.bmiCat] ?? 0);
+        if (inputs.knownDM === "yes") lp += COEF.HTN.knownDM;
+        if (inputs.knownHCL === "yes") lp += COEF.HTN.knownHCL;
+
+        const prob = logistic(lp);
+        const level = htnLevel(prob);
+        return { known:false, lp, prob, level, action: actionFromLevel(level) };
+      }
+
+      function calcHCL(inputs){
+        if (inputs.knownHCL === "yes") return { known:true };
+        let lp = COEF.HCL.constant;
+        lp += ageBeta(COEF.HCL, inputs.age);
+        if (inputs.sex === "female") lp += COEF.HCL.female;
+        lp += (COEF.HCL.eth[inputs.eth] ?? 0);
+        lp += (COEF.HCL.bmi[inputs.bmiCat] ?? 0);
+        if (inputs.knownDM === "yes") lp += COEF.HCL.knownDM;
+
+        const prob = logistic(lp);
+        const level = hclLevel(prob);
+        return { known:false, lp, prob, level, action: actionFromLevel(level) };
+      }
+
+      function render(){
+        const inputs = readInputs();
+
+        const warnings = [];
+        // Allow blanks on load: only validate if user entered something (or required selects chosen)
+        if ($("age").value !== "" && (inputs.age < 18 || inputs.age > 99)) warnings.push("Age must be between 18 and 99 years.");
+        if ($("sex").value === "") warnings.push("Please select Sex.");
+        if ($("eth").value === "") warnings.push("Please select Ethnicity.");
+
+        // Only compute BMI if both height & weight provided
+        const haveHW = ($("height").value !== "" && $("weight").value !== "");
+        if (haveHW && (!Number.isFinite(inputs.bmi) || !inputs.bmiCat)) warnings.push("Please enter valid height and weight.");
+
+        $("warnMsg").style.display = warnings.length ? "" : "none";
+        $("warnMsg").textContent = warnings.join(" ");
+
+        // BMI output
+        if (haveHW && Number.isFinite(inputs.bmi)) {
+          $("bmiVal").textContent = inputs.bmi.toFixed(1);
+          $("bmiCat").textContent = inputs.bmiCat;
+        } else {
+          $("bmiVal").textContent = "—";
+          $("bmiCat").textContent = "—";
+        }
+
+        const canCompute = (warnings.length === 0) && ($("age").value !== "") && haveHW;
+
+        // Defaults
+        function setPlaceholders(){
+          ["dm","htn","hcl"].forEach(k=>{
+            $(k+"Remark").textContent = "—";
+            $(k+"Action").textContent = "—";
+            $(k+"Lp").textContent = "—";
+            setCardTheme($(k+"Card"), "risk-known");
+          });
+        }
+        if (!canCompute && inputs.knownDM !== "yes" && inputs.knownHTN !== "yes" && inputs.knownHCL !== "yes"){
+          setPlaceholders();
+          return;
+        }
+
+        // DM
+        if (inputs.knownDM === "yes"){
+          setCardTheme($("dmCard"), "risk-known");
+          $("dmRemark").innerHTML = "Diabetes Mellitus (DM) is prevalent.";
+          $("dmAction").textContent = "—";
+          $("dmLp").textContent = "—";
+        } else if (canCompute){
+          const dm = calcDM(inputs);
+          setCardTheme($("dmCard"), themeFromLevel(dm.level));
+          $("dmRemark").innerHTML = "<strong>Risk Level:</strong> " + dm.level + " (" + pct1(dm.prob) + ")";
+          $("dmAction").textContent = dm.action;
+          $("dmLp").textContent = dm.lp.toFixed(6);
+        } else {
+          setCardTheme($("dmCard"), "risk-known");
+          $("dmRemark").textContent = "—";
+          $("dmAction").textContent = "—";
+          $("dmLp").textContent = "—";
+        }
+
+        // HTN
+        if (inputs.knownHTN === "yes"){
+          setCardTheme($("htnCard"), "risk-known");
+          $("htnRemark").innerHTML = "Hypertension (HTN) is prevalent.";
+          $("htnAction").textContent = "—";
+          $("htnLp").textContent = "—";
+        } else if (canCompute){
+          const htn = calcHTN(inputs);
+          setCardTheme($("htnCard"), themeFromLevel(htn.level));
+          $("htnRemark").innerHTML = "<strong>Risk Level:</strong> " + htn.level + " (" + pct1(htn.prob) + ")";
+          $("htnAction").textContent = htn.action;
+          $("htnLp").textContent = htn.lp.toFixed(6);
+        } else {
+          setCardTheme($("htnCard"), "risk-known");
+          $("htnRemark").textContent = "—";
+          $("htnAction").textContent = "—";
+          $("htnLp").textContent = "—";
+        }
+
+        // HCL
+        if (inputs.knownHCL === "yes"){
+          setCardTheme($("hclCard"), "risk-known");
+          $("hclRemark").innerHTML = "High Cholesterol (HCL) is prevalent.";
+          $("hclAction").textContent = "—";
+          $("hclLp").textContent = "—";
+        } else if (canCompute){
+          const hcl = calcHCL(inputs);
+          setCardTheme($("hclCard"), themeFromLevel(hcl.level));
+          $("hclRemark").innerHTML = "<strong>Risk Level:</strong> " + hcl.level + " (" + pct1(hcl.prob) + ")";
+          $("hclAction").textContent = hcl.action;
+          $("hclLp").textContent = hcl.lp.toFixed(6);
+        } else {
+          setCardTheme($("hclCard"), "risk-known");
+          $("hclRemark").textContent = "—";
+          $("hclAction").textContent = "—";
+          $("hclLp").textContent = "—";
+        }
+      }
+
+      // Auto calculate
+      ["age","sex","eth","height","weight","knownDM","knownHTN","knownHCL"].forEach((id) => {
+        $(id).addEventListener("input", render);
+        $(id).addEventListener("change", render);
+      });
+
+      // Reset (blank numeric + reset selects to Select…)
+      $("resetBtn").addEventListener("click", function () {
+        $("age").value = "";
+        $("sex").value = "";
+        $("eth").value = "";
+        $("height").value = "";
+        $("weight").value = "";
+        $("knownDM").value = "no";
+        $("knownHTN").value = "no";
+        $("knownHCL").value = "no";
+        render();
+      });
+
+      // DO NOT render on load (keeps fields blank and results as —)
+      // render();
+
+      // Register service worker (offline)
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
